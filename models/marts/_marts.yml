@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: fct_loans
+    description: One row per loan with its class, bands and amounts. The single source for every mart.
+    columns:
+      - name: loan_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_loans')
+                field: loan_id
+      - name: loan_amount
+        description: Amount funded.
+      - name: total_payment
+        description: Amount received so far.
+
+  - name: mart_monthly_kpis
+    description: One row per issue month. Month-over-month columns are empty for the first month.
+    columns:
+      - name: issue_month
+        data_tests:
+          - unique
+          - not_null
+      - name: good_loan_pct
+        data_tests:
+          - between_values:
+              arguments: {min_value: 0, max_value: 100}
+      - name: bad_loan_pct
+        data_tests:
+          - between_values:
+              arguments: {min_value: 0, max_value: 100}
+
+  - name: mart_portfolio_kpis
+    description: Portfolio headline numbers, overall and for good and bad loans.
+    columns:
+      - name: portfolio_slice
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["All loans", "Good Loan", "Bad Loan"]
+
+  - name: mart_segment_performance
+    description: KPIs for every value of every business dimension. Each segment_type covers the whole portfolio exactly once.
+    columns:
+      - name: segment_type
+        data_tests:
+          - not_null
+      - name: segment_value
+        data_tests:
+          - not_null

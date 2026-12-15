@@ -1,0 +1,25 @@
+{# Fact table: one row per loan, ready for BI tools. Every mart is built from this table. #}
+select
+    loan_id,
+    member_id,
+    issue_date,
+    issue_month,
+    state_code,
+    purpose,
+    grade,
+    sub_grade,
+    term_months,
+    home_ownership,
+    verification_status,
+    employment_length,
+    loan_status,
+    loan_class,
+    dti_band,
+    income_band,
+    loan_amount,
+    total_payment,
+    installment,
+    interest_rate,
+    dti,
+    annual_income
+from {{ ref('int_loans_enriched') }}

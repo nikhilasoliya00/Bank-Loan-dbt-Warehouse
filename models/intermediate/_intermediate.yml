@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: int_loans_enriched
+    description: Staging plus the loan class, issue month and the dti and income bands.
+    columns:
+      - name: loan_class
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Good Loan", "Bad Loan"]   # 'Unclassified' would mean a status was never mapped
+
+unit_tests:
+  - name: loan_class_and_bands_are_derived_correctly
+    description: Checks the classification and band rules on hand-written rows, including the band edges.
+    model: int_loans_enriched
+    given:
+      - input: ref('stg_loans')
+        rows:
+          - {loan_id: 1, loan_status: "Fully Paid", dti: 0.0999, annual_income: 29999, issue_date: "2021-03-15"}
+          - {loan_id: 2, loan_status: "Current", dti: 0.10, annual_income: 30000, issue_date: "2021-03-31"}
+          - {loan_id: 3, loan_status: "Charged Off", dti: 0.20, annual_income: 60000, issue_date: "2021-04-01"}
+          - {loan_id: 4, loan_status: "Charged Off", dti: 0.2999, annual_income: 100000, issue_date: "2021-12-12"}
+          - {loan_id: 5, loan_status: "Something new", dti: 0.05, annual_income: 45000, issue_date: "2021-05-20"}
+    expect:
+      rows:
+        - {loan_id: 1, loan_class: "Good Loan", issue_month: "2021-03-01", dti_band: "Under 10%", income_band: "Under 30k"}
+        - {loan_id: 2, loan_class: "Good Loan", issue_month: "2021-03-01", dti_band: "10% to 19%", income_band: "30k to 59k"}
+        - {loan_id: 3, loan_class: "Bad Loan", issue_month: "2021-04-01", dti_band: "20% and above", income_band: "60k to 99k"}
+        - {loan_id: 4, loan_class: "Bad Loan", issue_month: "2021-12-01", dti_band: "20% and above", income_band: "100k and above"}
+        - {loan_id: 5, loan_class: "Unclassified", issue_month: "2021-05-01", dti_band: "Under 10%", income_band: "30k to 59k"}

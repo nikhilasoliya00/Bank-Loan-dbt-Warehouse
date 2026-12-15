@@ -1,0 +1,23 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Files exactly as received. Nothing here has been cleaned.
+    tables:
+      - name: financial_loan
+        description: One row per loan application. Every column is read as text so that all typing happens in one place (stg_loans).
+        config:
+          external_location: "read_csv('dataset/financial_loan.csv', header=true, all_varchar=true)"
+        columns:
+          - name: id
+            description: Loan identifier.
+            data_tests:
+              - unique
+              - not_null
+          - name: loan_status
+            data_tests:
+              - not_null
+          - name: issue_date
+            description: Day the loan was issued, formatted dd-mm-yyyy in the file.
+            data_tests:
+              - not_null

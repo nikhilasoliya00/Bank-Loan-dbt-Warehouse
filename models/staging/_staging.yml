@@ -1,0 +1,87 @@
+version: 2
+
+models:
+  - name: stg_loans
+    description: Typed, renamed copy of the raw loan file. One row per loan.
+    columns:
+      - name: loan_id
+        data_tests:
+          - unique
+          - not_null
+      - name: member_id
+        data_tests:
+          - unique
+          - not_null
+      - name: loan_status
+        description: Fully Paid, Current or Charged Off. A new value fails the build so it is classified on purpose.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Fully Paid", "Current", "Charged Off"]
+      - name: grade
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["A", "B", "C", "D", "E", "F", "G"]
+      - name: term_months
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [36, 60]
+                quote: false
+      - name: purpose
+        data_tests:
+          - not_null
+          - accepted_values:
+              config:
+                severity: warn   # a new purpose is worth knowing about, but should not stop the build
+              arguments:
+                values:
+                  - Debt consolidation
+                  - car
+                  - credit card
+                  - educational
+                  - home improvement
+                  - house
+                  - major purchase
+                  - medical
+                  - moving
+                  - other
+                  - renewable_energy
+                  - small business
+                  - vacation
+                  - wedding
+      - name: state_code
+        data_tests:
+          - not_null
+      - name: interest_rate
+        description: Fraction between 0 and 1.
+        data_tests:
+          - between_values:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: dti
+        description: Debt-to-income ratio as a fraction between 0 and 1.
+        data_tests:
+          - between_values:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: loan_amount
+        data_tests:
+          - not_null
+          - between_values:
+              arguments:
+                min_value: 1
+                max_value: 1000000
+      - name: total_payment
+        data_tests:
+          - not_null
+          - between_values:
+              arguments:
+                min_value: 0
+                max_value: 10000000
+      - name: issue_date
+        data_tests:
+          - not_null

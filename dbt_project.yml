@@ -1,0 +1,23 @@
+name: bank_loan_warehouse
+version: "1.0.0"
+config-version: 2
+profile: bank_loan_warehouse
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # One place to change what counts as a good or a bad loan
+  good_loan_statuses: ["Fully Paid", "Current"]
+  bad_loan_statuses: ["Charged Off"]
+
+models:
+  bank_loan_warehouse:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
