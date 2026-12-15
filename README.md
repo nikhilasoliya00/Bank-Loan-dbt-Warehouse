@@ -39,7 +39,7 @@ Bank-Loan-dbt-Warehouse/
 │   └── assert_*.sql                       # Reconciliation tests between marts
 ├── scripts/
 │   └── verify_with_pandas.py              # Independent check of the final numbers
-├── images/                                # Screenshots used in this README
+├── images/                                # Lineage diagram and chart used in this README
 ├── .github/workflows/ci.yml               # Builds, tests and verifies on every push
 ├── dbt_project.yml                        # dbt project settings and the good / bad loan lists
 ├── profiles.yml                           # DuckDB connection
@@ -107,6 +107,12 @@ Computed from the full file (the pandas check confirms that the dbt marts produc
 | Grade | A | B | C | D | E | F | G |
 |-------|---|---|---|---|---|---|---|
 | Charged off | 5.70% | 11.50% | 16.02% | 20.69% | 24.80% | 30.25% | 31.31% |
+
+### Visuals
+
+| Model lineage | Funded amount by issue month |
+|---|---|
+| ![Model lineage](images/model_lineage.png) | ![Funded amount by month](images/monthly_funded_amount.png) |
 
 ### Insights
 
